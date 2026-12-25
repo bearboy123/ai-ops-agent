@@ -1,0 +1,51 @@
+{
+  "alert": "CrashLoopBackOff in auth-service pod",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "restarts": "12"
+        },
+        "value": "12"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "FATAL: missing required environment variable JWT_SECRET"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "env",
+    "missing"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"auth-service crashes on startup without JWT_SECRET.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"restarts\\\": \\\"12\\\"}, \\\"value\\\": \\\"12\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"FATAL: missing required environment variable JWT_SECRET\"}], \"suspected_cause\": \"Crash loop caused by missing JWT_SECRET env var.\", \"proposed_actions\": [\"Restore JWT_SECRET secret reference in deployment manifest.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

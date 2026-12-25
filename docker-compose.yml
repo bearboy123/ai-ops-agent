@@ -1,0 +1,72 @@
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      PROMETHEUS_URL: http://prometheus:9090
+      LOKI_URL: http://loki:3100
+      COPILOT_URL: ${COPILOT_URL:-http://host.docker.internal:8081}
+      ALLOW_WRITE_TOOLS: ${ALLOW_WRITE_TOOLS:-false}
+    depends_on:
+      - prometheus
+      - loki
+
+  flaky-service:
+    build:
+      context: ./demo/flaky_service
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+
+  traffic-gen:
+    image: curlimages/curl:8.10.1
+    command:
+      - sh
+      - -c
+      - "while true; do curl -sS http://flaky-service:9000/work >/dev/null || true; sleep 1; done"
+    depends_on:
+      - flaky-service
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./demo/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - flaky-service
+
+  loki:
+    image: grafana/loki:3.1.1
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./demo/loki-config.yml:/etc/loki/local-config.yaml:ro
+
+  promtail:
+    image: grafana/promtail:3.1.1
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./demo/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/log:/var/log:ro
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:-change-me-local-only}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./demo/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    depends_on:
+      - prometheus
+      - loki

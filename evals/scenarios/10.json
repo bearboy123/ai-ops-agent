@@ -1,0 +1,50 @@
+{
+  "alert": "Synthetic canary alert fired briefly on health-probe",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "status": "200"
+        },
+        "value": "1"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "healthz ok latency=4ms"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "no issue"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"All checks healthy; transient canary alert.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"status\\\": \\\"200\\\"}, \\\"value\\\": \\\"1\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"healthz ok latency=4ms\"}], \"suspected_cause\": \"No issue found; service metrics and logs are healthy.\", \"proposed_actions\": [\"No action required; close alert if canary stays green.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

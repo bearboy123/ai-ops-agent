@@ -1,0 +1,51 @@
+{
+  "alert": "Increased errors on api-gateway calling billing",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "upstream": "billing"
+        },
+        "value": "0.19"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "upstream request timeout after 5000ms to billing-svc"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "timeout",
+    "upstream"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"api-gateway failures caused by billing-svc timeouts.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"upstream\\\": \\\"billing\\\"}, \\\"value\\\": \\\"0.19\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"upstream request timeout after 5000ms to billing-svc\"}], \"suspected_cause\": \"Upstream timeout contacting billing-svc.\", \"proposed_actions\": [\"Check billing-svc health and circuit-breaker thresholds.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

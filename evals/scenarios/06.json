@@ -1,0 +1,52 @@
+{
+  "alert": "TLS handshake failures on public ingress",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "days_remaining": "0"
+        },
+        "value": "0"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "x509: certificate has expired or is not yet valid"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "cert",
+    "tls",
+    "expir"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"Expired ingress TLS certificate breaking HTTPS requests.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"days_remaining\\\": \\\"0\\\"}, \\\"value\\\": \\\"0\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"x509: certificate has expired or is not yet valid\"}], \"suspected_cause\": \"TLS certificate expiry on public ingress.\", \"proposed_actions\": [\"Renew and rotate the ingress TLS certificate.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

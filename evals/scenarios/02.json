@@ -1,0 +1,52 @@
+{
+  "alert": "p95 latency above 3s on orders-api",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "service": "orders"
+        },
+        "value": "3.42"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "DB connection pool exhausted waiting 3000ms"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "pool",
+    "db",
+    "database"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"High latency on orders-api from exhausted DB pool.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"service\\\": \\\"orders\\\"}, \\\"value\\\": \\\"3.42\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"DB connection pool exhausted waiting 3000ms\"}], \"suspected_cause\": \"Database connection pool exhaustion driving p95 latency.\", \"proposed_actions\": [\"Increase DB pool limit or inspect slow queries.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

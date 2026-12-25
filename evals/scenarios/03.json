@@ -1,0 +1,51 @@
+{
+  "alert": "Pod payments-worker restarting repeatedly",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "reason": "OOMKilled"
+        },
+        "value": "1"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "Container killed due to memory limit exceeded (OOMKilled)"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "oom",
+    "memory"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"payments-worker terminated by OOMKilled.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"reason\\\": \\\"OOMKilled\\\"}, \\\"value\\\": \\\"1\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"Container killed due to memory limit exceeded (OOMKilled)\"}], \"suspected_cause\": \"Pod OOMKilled due to exceeding container memory limit.\", \"proposed_actions\": [\"Inspect memory usage profile and adjust memory limit.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

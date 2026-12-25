@@ -1,0 +1,51 @@
+{
+  "alert": "Partner webhook integration failing with 429",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "status": "429"
+        },
+        "value": "42"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "HTTP 429 Too Many Requests: rate limit exceeded"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "rate limit",
+    "429"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"Webhook delivery throttled by rate limiting.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"status\\\": \\\"429\\\"}, \\\"value\\\": \\\"42\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"HTTP 429 Too Many Requests: rate limit exceeded\"}], \"suspected_cause\": \"External API rate limiting returning HTTP 429 responses.\", \"proposed_actions\": [\"Enable backoff/queuing and verify quota limits.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

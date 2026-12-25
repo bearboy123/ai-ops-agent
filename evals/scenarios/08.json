@@ -1,0 +1,52 @@
+{
+  "alert": "CPU throttling spikes on search-service",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "node": "worker-7"
+        },
+        "value": "0.95"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "CFS throttled 82% while co-located batch-indexer used 7.5 cores"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "noisy",
+    "cpu",
+    "neighbour"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"search-service CPU throttling due to co-located batch job.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"node\\\": \\\"worker-7\\\"}, \\\"value\\\": \\\"0.95\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"CFS throttled 82% while co-located batch-indexer used 7.5 cores\"}], \"suspected_cause\": \"Noisy neighbour CPU contention from batch-indexer on worker-7.\", \"proposed_actions\": [\"Isolate batch-indexer with taints or adjust CPU requests.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

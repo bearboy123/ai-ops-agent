@@ -15,3 +15,6 @@ playwright-report/
 test-results/
 next-env.d.ts
 data/
+*.egg-info/
+.ruff_cache/
+*.db

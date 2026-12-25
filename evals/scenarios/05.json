@@ -1,0 +1,51 @@
+{
+  "alert": "Write errors on logging-node-2",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "mount": "/var/lib/data"
+        },
+        "value": "0.99"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "ENOSPC: no space left on device /var/lib/data"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "disk",
+    "space"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"Node logging-node-2 ran out of disk space.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"mount\\\": \\\"/var/lib/data\\\"}, \\\"value\\\": \\\"0.99\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"ENOSPC: no space left on device /var/lib/data\"}], \"suspected_cause\": \"Disk full (/var/lib/data at 99%) causing write failures.\", \"proposed_actions\": [\"Clean old logs/artifacts or expand volume.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}

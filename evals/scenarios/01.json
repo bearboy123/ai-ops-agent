@@ -1,0 +1,51 @@
+{
+  "alert": "High 5xx error rate on checkout-service after rollout v2.4.0",
+  "tool_outputs": {
+    "prom_query": [
+      {
+        "metric": {
+          "service": "checkout"
+        },
+        "value": "0.27"
+      }
+    ],
+    "loki_query": [
+      {
+        "ts": "1",
+        "line": "500 Internal Server Error in handler v2.4.0 NullPointer"
+      }
+    ]
+  },
+  "expected_cause_keywords": [
+    "deploy",
+    "rollout"
+  ],
+  "fake_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "p1",
+          "name": "prom_query",
+          "arguments": {
+            "promql": "up"
+          }
+        },
+        {
+          "id": "l1",
+          "name": "loki_query",
+          "arguments": {
+            "logql": "{app=\"demo\"}"
+          }
+        }
+      ],
+      "prompt_tokens": 90,
+      "completion_tokens": 25
+    },
+    {
+      "content": "{\"summary\": \"Elevated 5xx error spike after checkout deploy v2.4.0.\", \"evidence\": [{\"source\": \"prometheus\", \"query\": \"up\", \"snippet\": \"[{\\\"metric\\\": {\\\"service\\\": \\\"checkout\\\"}, \\\"value\\\": \\\"0.27\\\"}]\"}, {\"source\": \"loki\", \"query\": \"{app=\\\"demo\\\"}\", \"snippet\": \"500 Internal Server Error in handler v2.4.0 NullPointer\"}], \"suspected_cause\": \"Recent bad deploy v2.4.0 causing 5xx errors on checkout-service.\", \"proposed_actions\": [\"Roll back checkout-service to v2.3.9.\"], \"confidence\": 0.85}",
+      "prompt_tokens": 130,
+      "completion_tokens": 70
+    }
+  ]
+}
